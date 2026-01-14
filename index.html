@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淡金色字体 + 淡金色光束</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .light-text {
+            position: relative;
+            font-size: 68px;
+            font-weight: bold;
+            color: #F5E9A3; /* 淡金色字体 */
+            font-family: "微软雅黑", sans-serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        /* 文字遮罩层 - 用于光束划过效果 */
+        .light-text::before {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: transparent;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                transparent 25%,
+                #F5E9A3 50%, /* 淡金色 */
+                transparent 75%,
+                transparent 100%
+            );
+            background-size: 200% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            /* 光束划过动画 - 只播放一次后暂停 */
+            animation: lightSweep 2.5s ease-in-out 1 forwards;
+            z-index: 2;
+        }
+        
+        /* 光束阴影效果 */
+        .light-text::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(245, 233, 163, 0.1), /* 淡金色 */
+                rgba(245, 233, 163, 0.3),
+                rgba(245, 233, 163, 0.1),
+                transparent);
+            background-size: 200% 100%;
+            border-radius: 10px;
+            filter: blur(8px);
+            /* 与文字动画同步 - 只播放一次后暂停 */
+            animation: lightSweep 2.5s ease-in-out 1 forwards;
+            z-index: 1;
+            opacity: 0;
+        }
+        
+        /* 光束划过动画 - 只播放一次 */
+        @keyframes lightSweep {
+            0% {
+                background-position: -100% 0;
+                opacity: 0;
+            }
+            30% {
+                opacity: 1;
+            }
+            70% {
+                background-position: 200% 0;
+                opacity: 0.8;
+            }
+            100% {
+                background-position: 200% 0;
+                opacity: 0;
+            }
+        }
+        
+        /* 淡金色文字发光效果 */
+        .text-glow {
+            position: relative;
+            z-index: 3;
+            text-shadow: 
+                0 0 5px rgba(245, 233, 163, 0.7),
+                0 0 10px rgba(245, 233, 163, 0.5),
+                0 0 15px rgba(245, 233, 163, 0.3);
+        }
+        
+        /* 控制面板 */
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(245, 233, 163, 0.3); /* 淡金色边框 */
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .control-btn {
+            background: rgba(245, 233, 163, 0.1); /* 淡金色背景 */
+            color: #F5E9A3; /* 淡金色文字 */
+            border: 1px solid rgba(245, 233, 163, 0.5);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: "微软雅黑", sans-serif;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background: rgba(245, 233, 163, 0.2);
+            box-shadow: 0 0 10px rgba(245, 233, 163, 0.3);
+        }
+        
+        /* 信息提示 */
+        .info {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #F5E9A3; /* 改为淡金色 */
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: "微软雅黑", sans-serif;
+            font-size: 16px;
+            text-align: center;
+            z-index: 100;
+            border: 1px solid rgba(245, 233, 163, 0.3); /* 淡金色边框 */
+        }
+        
+        .highlight {
+            color: #F5E9A3; /* 淡金色 */
+            font-weight: bold;
+        }
+        
+        /* 状态指示器 */
+        .status {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #F5E9A3;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-family: "微软雅黑", sans-serif;
+            font-size: 14px;
+            z-index: 100;
+            border: 1px solid rgba(245, 233, 163, 0.3);
+        }
+        
+        /* 添加重启动画时的淡金色粒子效果 */
+        .particle {
+            position: absolute;
+            background-color: rgba(245, 233, 163, 0.7);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 0;
+        }
+        
+        /* 重启动画的按钮样式 */
+        #restartBtn {
+            background: rgba(245, 233, 163, 0.2);
+            border-color: rgba(245, 233, 163, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div class="info"><span class="highlight">淡金色字体</span> + <span class="highlight">淡金色光束</span> 单次划过效果</div>
+    <div class="status" id="status">动画状态: <span id="statusText">已播放一次</span></div>
+    
+    <div class="light-text" data-text="光束动效文字" id="textElement">
+        <span class="text-glow">光束动效文字</span>
+    </div>
+    
+    <div class="controls">
+        <button class="control-btn" id="restartBtn">重新播放</button>
+        <button class="control-btn" id="slowMotion">慢动作播放</button>
+        <button class="control-btn" id="normalSpeed">正常速度</button>
+    </div>
+    
+    <script>
+        // 获取DOM元素
+        const textElement = document.getElementById('textElement');
+        const statusText = document.getElementById('statusText');
+        const restartBtn = document.getElementById('restartBtn');
+        const slowMotionBtn = document.getElementById('slowMotion');
+        const normalSpeedBtn = document.getElementById('normalSpeed');
+        
+        // 创建淡金色粒子效果
+        function createParticles() {
+            // 移除旧的粒子
+            const oldParticles = document.querySelectorAll('.particle');
+            oldParticles.forEach(particle => particle.remove());
+            
+            const textRect = textElement.getBoundingClientRect();
+            
+            // 创建粒子
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // 随机大小
+                const size = Math.random() * 3 + 1;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // 随机位置在文字区域内
+                const left = Math.random() * textRect.width;
+                const top = Math.random() * textRect.height;
+                particle.style.left = `${textRect.left + left}px`;
+                particle.style.top = `${textRect.top + top}px`;
+                
+                // 随机动画延迟和持续时间
+                const delay = Math.random() * 0.5;
+                const duration = 0.5 + Math.random() * 1;
+                
+                // 设置粒子动画
+                particle.style.animation = `particleFloat ${duration}s ease-out ${delay}s forwards`;
+                
+                document.body.appendChild(particle);
+                
+                // 动画结束后移除粒子
+                setTimeout(() => {
+                    particle.remove();
+                }, (delay + duration) * 1000);
+            }
+        }
+        
+        // 粒子漂浮动画
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            @keyframes particleFloat {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                    opacity: 0;
+                }
+                20% {
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px) scale(0);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+        
+        // 重启动画函数
+        function restartAnimation(speed = 2.5) {
+            // 重置动画
+            textElement.style.animation = 'none';
+            textElement.offsetHeight; // 触发重绘
+            textElement.style.animation = `lightSweep ${speed}s ease-in-out 1 forwards`;
+            
+            // 创建粒子效果
+            createParticles();
+            
+            // 更新状态
+            statusText.textContent = '播放中...';
+            
+            // 动画结束后更新状态
+            setTimeout(() => {
+                statusText.textContent = '已播放一次';
+            }, speed * 1000);
+        }
+        
+        // 按钮事件监听
+        restartBtn.addEventListener('click', () => {
+            restartAnimation(2.5);
+        });
+        
+        slowMotionBtn.addEventListener('click', () => {
+            restartAnimation(5); // 慢动作播放
+        });
+        
+        normalSpeedBtn.addEventListener('click', () => {
+            restartAnimation(2.5); // 正常速度
+        });
+        
+        // 初始状态
+        statusText.textContent = '已播放一次';
+        
+        // 添加键盘控制
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'r':
+                case 'R':
+                    // R键重启动画
+                    restartAnimation(2.5);
+                    break;
+                case 's':
+                case 'S':
+                    // S键慢动作
+                    restartAnimation(5);
+                    break;
+                case 'n':
+                case 'N':
+                    // N键正常速度
+                    restartAnimation(2.5);
+                    break;
+            }
+        });
+        
+        // 添加点击文字重启动画的功能
+        textElement.addEventListener('click', () => {
+            restartAnimation(2.5);
+        });
+        
+        // 初始播放后显示提示信息
+        setTimeout(() => {
+            const clickHint = document.createElement('div');
+            clickHint.className = 'status';
+            clickHint.style.top = '110px';
+            clickHint.style.fontSize = '12px';
+            clickHint.innerHTML = '提示: 点击文字或按<span class="highlight"> R 键</span>可重启动画';
+            clickHint.id = 'clickHint';
+            document.body.appendChild(clickHint);
+        }, 3000);
+    </script>
+</body>
+</html>
